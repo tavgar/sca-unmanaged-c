@@ -1,5 +1,8 @@
 CC = gcc
-CFLAGS = -Ivendor/zlib -Ivendor/libpng -Ivendor/cJSON -g
+CFLAGS = -Ivendor/zlib -Ivendor/libpng -Ivendor/cJSON \
+         -Ivendor/libcyaml/include -Ivendor/libyaml/include \
+         -Ivendor/libtiff/libtiff -Ivendor/libjpeg \
+         -Ivendor/curl/include -Ivendor/mbedtls/include -g
 
 # Source files
 SRCS_MAIN = src/main.c
@@ -15,7 +18,17 @@ SRCS_LIBPNG = vendor/libpng/png.c vendor/libpng/pngerror.c vendor/libpng/pngget.
               vendor/libpng/pngset.c vendor/libpng/pngtrans.c vendor/libpng/pngwio.c \
               vendor/libpng/pngwrite.c vendor/libpng/pngwtran.c vendor/libpng/pngwutil.c
 
-OBJS = $(SRCS_MAIN:.c=.o) $(SRCS_CJSON:.c=.o) $(SRCS_ZLIB:.c=.o) $(SRCS_LIBPNG:.c=.o)
+# New Dependencies (Minimal source set for presence check)
+SRCS_LIBCYAML = vendor/libcyaml/src/mem.c
+SRCS_LIBYAML = vendor/libyaml/src/api.c
+SRCS_LIBTIFF = vendor/libtiff/libtiff/tif_version.c
+SRCS_LIBJPEG = vendor/libjpeg/jerror.c
+SRCS_CURL = vendor/curl/lib/version.c
+SRCS_MBEDTLS = vendor/mbedtls/library/version.c
+
+OBJS = $(SRCS_MAIN:.c=.o) $(SRCS_CJSON:.c=.o) $(SRCS_ZLIB:.c=.o) $(SRCS_LIBPNG:.c=.o) \
+       $(SRCS_LIBCYAML:.c=.o) $(SRCS_LIBYAML:.c=.o) $(SRCS_LIBTIFF:.c=.o) \
+       $(SRCS_LIBJPEG:.c=.o) $(SRCS_CURL:.c=.o) $(SRCS_MBEDTLS:.c=.o)
 
 TARGET = sca_test
 

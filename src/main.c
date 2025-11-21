@@ -6,12 +6,27 @@
 #include "png.h"
 #include "zlib.h"
 
+// New Dependencies
+#include "cyaml/cyaml.h"
+#include "yaml.h"
+#include "tiffio.h"
+#include "jpeglib.h"
+#include "curl/curl.h"
+#include "mbedtls/version.h"
+
 void print_versions() {
     printf("SCA Unmanaged C Project\n");
     printf("-----------------------\n");
     printf("zlib version: %s\n", zlibVersion());
     printf("libpng version: %s\n", PNG_LIBPNG_VER_STRING);
     printf("cJSON version: %s\n", cJSON_Version());
+    
+    // Print versions/info for new deps where easy
+    printf("curl version: %s\n", curl_version());
+    char mbedtls_ver[32];
+    mbedtls_version_get_string(mbedtls_ver);
+    printf("mbedtls version: %s\n", mbedtls_ver);
+    printf("libtiff version: %s\n", TIFFGetVersion());
     printf("-----------------------\n");
 }
 
@@ -51,9 +66,37 @@ void test_png() {
     png_destroy_write_struct(&png_ptr, &info_ptr);
 }
 
+void test_new_deps() {
+    // libyaml
+    yaml_parser_t parser;
+    if(!yaml_parser_initialize(&parser)) {
+        fprintf(stderr, "Failed to initialize yaml parser\n");
+    } else {
+        printf("libyaml initialized.\n");
+        yaml_parser_delete(&parser);
+    }
+
+    // libcyaml (just a struct usage to show dependency)
+    cyaml_config_t config = {
+        .log_level = CYAML_LOG_WARNING,
+        .log_fn = cyaml_log,
+        .mem_fn = cyaml_mem,
+    };
+    printf("libcyaml config struct created.\n");
+
+    // libjpeg
+    struct jpeg_error_mgr jerr;
+    struct jpeg_decompress_struct cinfo;
+    cinfo.err = jpeg_std_error(&jerr);
+    jpeg_create_decompress(&cinfo);
+    printf("libjpeg decompress struct created.\n");
+    jpeg_destroy_decompress(&cinfo);
+}
+
 int main() {
     print_versions();
     test_cjson();
     test_png();
+    test_new_deps();
     return 0;
 }
